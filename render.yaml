@@ -1,0 +1,99 @@
+# Render Blueprint — Lung Disease Prediction
+# https://render.com/docs/blueprint-spec
+#
+# This defines all three services as Infrastructure-as-Code.
+# Push this file to your repo, then in Render: New → Blueprint → select repo.
+
+services:
+  # ──────────────────────────────────────────────
+  # 1. ML Service (Python / FastAPI + PyTorch)
+  # ──────────────────────────────────────────────
+  - type: web
+    name: lung-ml-service
+    runtime: python
+    rootDir: ml-service
+    buildCommand: pip install --no-cache-dir -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      # Set to "false" after uploading your trained checkpoint
+      # (see ml-service/README or docs/DEPLOYMENT.md for model upload options)
+      - key: MOCK_MODE
+        value: "true"
+      # If using a real model, point to your checkpoint path:
+      # - key: MODEL_PATH
+      #   value: "models/densenet121_chestxray.pt"
+    plan: starter   # PyTorch needs ≥512 MB; free tier is too small
+
+  # ──────────────────────────────────────────────
+  # 2. API Server (Node.js / Express)
+  # ──────────────────────────────────────────────
+  - type: web
+    name: lung-api
+    runtime: node
+    rootDir: server
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Render injects PORT automatically — no need to set it.
+      - key: MONGO_URI
+        sync: false          # ← paste your MongoDB Atlas connection string in dashboard
+      - key: JWT_SECRET
+        generateValue: true  # ← auto-generated 64-char hex string
+      # Points to the ML service's public URL (resolved automatically)
+      - key: ML_SERVICE_URL
+        fromService:
+          name: lung-ml-service
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      # Update after the client site is deployed (see below)
+      - key: CLIENT_ORIGINS
+        sync: false          # ← paste your client URL, e.g. https://lung-client.onrender.com
+      - key: ML_ENABLED
+        value: "true"
+    plan: starter
+
+  # ──────────────────────────────────────────────
+  # 3. Client (React SPA — static site)
+  # ──────────────────────────────────────────────
+  - type: static_site
+    name: lung-client
+    rootDir: client
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist
+    autoDeploy: true
+    envVars:
+      # Vite bakes this in at BUILD time.
+      # Points to the API server's public URL (resolved automatically).
+      - key: VITE_API_URL
+        fromService:
+          name: lung-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+
+# ──────────────────────────────────────────────
+# MongoDB — two options:
+#
+# A) Render Native MongoDB (paid add-on)
+#    Uncomment the databases block below.
+#
+# B) MongoDB Atlas Free Cluster (recommended for getting started)
+#    1. Create a free cluster at https://www.mongodb.com/atlas
+#    2. Add a database user and allow network access (0.0.0.0/0 or
+#       Render's egress IPs)
+#    3. Copy the connection string into lung-api's MONGO_URI env var
+#       in the Render dashboard.
+# ──────────────────────────────────────────────
+#
+# databases:
+#   - name: lung-mongo
+#     plan: free
+#     databaseName: lung-disease-prediction
+#     user: lung-app

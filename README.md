@@ -216,6 +216,30 @@ ML service; check `ML_SERVICE_URL` in `server/.env` and that uvicorn is running.
 
 ---
 
+## Deploy to Render
+
+A `render.yaml` blueprint at the repo root defines all three services as
+Infrastructure-as-Code. See **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** for
+the full step-by-step guide.
+
+Quick summary:
+
+```bash
+git push origin main          # push to GitHub
+# Render Dashboard → New + → Blueprint → select repo → Apply
+```
+
+| Service | Render type | Root dir |
+|---|---|---|
+| `lung-client` | Static site | `client/` |
+| `lung-api` | Web service (Node) | `server/` |
+| `lung-ml-service` | Web service (Python) | `ml-service/` |
+
+You'll also need a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster
+for the API's `MONGO_URI`.
+
+---
+
 ## Disclaimer
 
 This tool provides screening support only. It is **not** a medical diagnosis
