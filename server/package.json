@@ -1,0 +1,37 @@
+{
+  "name": "lung-disease-prediction-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Express API for the Lung Disease Prediction app",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "jest --runInBand --silent",
+    "test:watch": "jest --runInBand --watch"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^9.13.6",
+    "multer": "^2.5.0",
+    "pdfkit": "^0.15.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "jest": "30.5.2",
+    "mongodb-memory-server": "^12.1.0",
+    "supertest": "^7.0.0"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "allowScripts": {
+    "mongodb-memory-server@12.1.0": true
+  }
+}

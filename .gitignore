@@ -1,0 +1,60 @@
+# Dependencies
+node_modules/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Build output and test coverage
+dist/
+build/
+coverage/
+.nyc_output/
+.vite/
+*.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Python environments, bytecode, and test/tool caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.ipynb_checkpoints/
+
+# ML datasets, checkpoints, and experiment output
+ml-service/data/
+ml-service/models/
+ml-service/runs/
+ml-service/wandb/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.h5
+*.keras
+
+# User uploads and test upload artifacts
+server/storage/uploads/**
+!server/storage/uploads/.gitkeep
+server/storage/test-uploads/**
+!server/storage/test-uploads/.gitkeep
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*.tmp
+.idea/
