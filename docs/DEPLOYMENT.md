@@ -177,6 +177,11 @@ with `isMock: true`. Good for development and demos.
 → Set `CLIENT_ORIGINS` in `lung-api` to your exact client URL
 (e.g. `https://lung-client.onrender.com`). No trailing slash.
 
+### Direct SPA links show a 404 page
+→ The client static site must rewrite all paths to `index.html`. This is
+configured in `render.yaml` and also in `client/public/_redirects`. After
+changing or creating these files, redeploy the client service.
+
 ### "The screening service is unreachable"
 → Check that `lung-ml-service` is running and healthy.
 `ML_SERVICE_URL` should be auto-resolved, but verify it in the dashboard.

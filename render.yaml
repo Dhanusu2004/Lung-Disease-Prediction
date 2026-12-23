@@ -69,6 +69,10 @@ services:
     buildCommand: npm install && npm run build
     staticPublishPath: ./dist
     autoDeploy: true
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
     envVars:
       # Vite bakes this in at BUILD time.
       # Points to the API server's public URL (resolved automatically).
